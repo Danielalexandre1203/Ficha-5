@@ -1,20 +1,24 @@
 [
   {
+    "id": 1,
     "name": "Pikachu",
     "type": "Elétrico",
     "attack": 55
   },
   {
+    "id": 2,
     "name": "Charmander",
     "type": "Fogo",
     "attack": 52
   },
   {
+    "id": 3,
     "name": "Squirtle",
     "type": "Água",
     "attack": 48
   },
   {
+    "id": 4,
     "name": "Bulbasaur",
     "type": "Planta",
     "attack": 49

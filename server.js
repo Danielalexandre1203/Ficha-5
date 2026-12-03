@@ -9,7 +9,7 @@ const PORT = 3000;
 const FILE = path.join(__dirname, "cartas.json");
 
 // Lê as cartas do ficheiro ao arrancar
-const cards = JSON.parse(fs.readFileSync(FILE, "utf8"));
+let cards = JSON.parse(fs.readFileSync(FILE, "utf8"));
 
 function saveCards() {
   fs.writeFileSync(FILE, JSON.stringify(cards, null, 2));
@@ -32,7 +32,9 @@ app.post("/api/cartas", (req, res) => {
   if (!name || !name.trim() || !type || !type.trim()) {
     return res.status(400).json({ error: "A carta precisa de nome e tipo" });
   }
+  const nextId = cards.reduce((max, c) => Math.max(max, c.id || 0), 0) + 1;
   const card = {
+    id: nextId,
     name: name.trim(),
     type: type.trim(),
     attack: Number(req.body.attack) || 0,
@@ -40,6 +42,17 @@ app.post("/api/cartas", (req, res) => {
   cards.push(card);
   saveCards();
   res.status(201).json(card);
+});
+
+app.delete("/api/cartas/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const exists = cards.some((c) => c.id === id);
+  if (!exists) {
+    return res.status(404).json({ error: "Carta não encontrada" });
+  }
+  cards = cards.filter((c) => c.id !== id);
+  saveCards();
+  res.status(204).end();
 });
 
 app.get("/cartas", (req, res) => {

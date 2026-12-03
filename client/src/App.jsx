@@ -42,6 +42,19 @@ export default function App() {
     }
   }
 
+  async function handleDelete(id) {
+    setFormError(null);
+    try {
+      const res = await fetch(`http://localhost:3000/api/cartas/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setCards(cards.filter((c) => c.id !== id));
+    } catch (err) {
+      setFormError(err.message);
+    }
+  }
+
   if (error) return <p className="error">{error}</p>;
 
   return (
@@ -71,8 +84,8 @@ export default function App() {
       {formError && <p className="error">{formError}</p>}
 
       <ul className="cards">
-        {cards.map((card, i) => (
-          <Card key={i} {...card} />
+        {cards.map((card) => (
+          <Card key={card.id} {...card} onDelete={() => handleDelete(card.id)} />
         ))}
       </ul>
     </main>
