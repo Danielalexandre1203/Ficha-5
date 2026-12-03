@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Pikachu",
+    "type": "Elétrico",
+    "attack": 55
+  },
+  {
+    "name": "Charmander",
+    "type": "Fogo",
+    "attack": 52
+  },
+  {
+    "name": "Squirtle",
+    "type": "Água",
+    "attack": 48
+  },
+  {
+    "name": "Bulbasaur",
+    "type": "Planta",
+    "attack": 49
+  }
+]

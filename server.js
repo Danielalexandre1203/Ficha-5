@@ -1,15 +1,19 @@
 const express = require("express");
 const cors = require("cors");
+const fs = require("fs");
+const path = require("path");
 
 const app = express();
 const PORT = 3000;
 
-const cards = [
-  { name: "Pikachu", type: "Elétrico", attack: 55 },
-  { name: "Charmander", type: "Fogo", attack: 52 },
-  { name: "Squirtle", type: "Água", attack: 48 },
-  { name: "Bulbasaur", type: "Planta", attack: 49 },
-];
+const FILE = path.join(__dirname, "cartas.json");
+
+// Lê as cartas do ficheiro ao arrancar
+const cards = JSON.parse(fs.readFileSync(FILE, "utf8"));
+
+function saveCards() {
+  fs.writeFileSync(FILE, JSON.stringify(cards, null, 2));
+}
 
 app.use(cors({ origin: "http://localhost:5173" }));
 app.use(express.json());
@@ -30,6 +34,7 @@ app.post("/api/cartas", (req, res) => {
     attack: Number(req.body.attack) || 0,
   };
   cards.push(card);
+  saveCards();
   res.status(201).json(card);
 });
 
