@@ -1,4 +1,5 @@
 const express = require("express");
+const cors = require("cors");
 
 const app = express();
 const PORT = 3000;
@@ -10,11 +11,8 @@ const cards = [
   { name: "Bulbasaur", type: "Planta", attack: 49 },
 ];
 
-// Aula 5: cabeçalho CORS posto à mão
-app.use((req, res, next) => {
-  res.set("Access-Control-Allow-Origin", "http://localhost:5173");
-  next();
-});
+app.use(cors({ origin: "http://localhost:5173" }));
+app.use(express.json());
 
 app.get("/", (req, res) => {
   res.send('<h1>Server das cartas</h1><p><a href="/cartas">/cartas</a> · <a href="/api/cartas">/api/cartas</a></p>');
@@ -22,6 +20,17 @@ app.get("/", (req, res) => {
 
 app.get("/api/cartas", (req, res) => {
   res.json(cards);
+});
+
+app.post("/api/cartas", (req, res) => {
+  console.log("POST /api/cartas", req.body);
+  const card = {
+    name: req.body.name,
+    type: req.body.type,
+    attack: Number(req.body.attack) || 0,
+  };
+  cards.push(card);
+  res.status(201).json(card);
 });
 
 app.get("/cartas", (req, res) => {
