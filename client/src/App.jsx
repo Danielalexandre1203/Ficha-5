@@ -21,9 +21,14 @@ export default function App() {
       .catch((err) => setError(err.message));
   }, []);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const card = { name, type, attack: Number(attack) };
+    const res = await fetch("http://localhost:3000/api/cartas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, type, attack: Number(attack) }),
+    });
+    const card = await res.json();
     setCards([...cards, card]);
     setName("");
     setType(TYPES[0]);
