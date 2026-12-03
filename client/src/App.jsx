@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import Card from "./Card.jsx";
 
+const TYPES = ["Fogo", "Água", "Planta", "Elétrico", "Psíquico", "Normal"];
+
 export default function App() {
   const [cards, setCards] = useState([]);
   const [error, setError] = useState(null);
+
+  const [name, setName] = useState("");
+  const [type, setType] = useState(TYPES[0]);
+  const [attack, setAttack] = useState("");
 
   useEffect(() => {
     fetch("http://localhost:3000/api/cartas")
@@ -15,11 +21,41 @@ export default function App() {
       .catch((err) => setError(err.message));
   }, []);
 
+  function handleSubmit(e) {
+    e.preventDefault();
+    const card = { name, type, attack: Number(attack) };
+    setCards([...cards, card]);
+    setName("");
+    setType(TYPES[0]);
+    setAttack("");
+  }
+
   if (error) return <p className="error">{error}</p>;
 
   return (
     <main>
       <h1>Cartas</h1>
+
+      <form className="form" onSubmit={handleSubmit}>
+        <input
+          placeholder="Nome"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <select value={type} onChange={(e) => setType(e.target.value)}>
+          {TYPES.map((t) => (
+            <option key={t} value={t}>{t}</option>
+          ))}
+        </select>
+        <input
+          type="number"
+          placeholder="Ataque"
+          value={attack}
+          onChange={(e) => setAttack(e.target.value)}
+        />
+        <button type="submit">Adicionar</button>
+      </form>
+
       <ul className="cards">
         {cards.map((card, i) => (
           <Card key={i} {...card} />
