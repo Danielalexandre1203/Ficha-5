@@ -28,9 +28,13 @@ app.get("/api/cartas", (req, res) => {
 
 app.post("/api/cartas", (req, res) => {
   console.log("POST /api/cartas", req.body);
+  const { name, type } = req.body;
+  if (!name || !name.trim() || !type || !type.trim()) {
+    return res.status(400).json({ error: "A carta precisa de nome e tipo" });
+  }
   const card = {
-    name: req.body.name,
-    type: req.body.type,
+    name: name.trim(),
+    type: type.trim(),
     attack: Number(req.body.attack) || 0,
   };
   cards.push(card);

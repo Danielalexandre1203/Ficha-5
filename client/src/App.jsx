@@ -6,6 +6,7 @@ const TYPES = ["Fogo", "Água", "Planta", "Elétrico", "Psíquico", "Normal"];
 export default function App() {
   const [cards, setCards] = useState([]);
   const [error, setError] = useState(null);
+  const [formError, setFormError] = useState(null);
 
   const [name, setName] = useState("");
   const [type, setType] = useState(TYPES[0]);
@@ -23,16 +24,22 @@ export default function App() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const res = await fetch("http://localhost:3000/api/cartas", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, type, attack: Number(attack) }),
-    });
-    const card = await res.json();
-    setCards([...cards, card]);
-    setName("");
-    setType(TYPES[0]);
-    setAttack("");
+    setFormError(null);
+    try {
+      const res = await fetch("http://localhost:3000/api/cartas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, type, attack: Number(attack) }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const card = await res.json();
+      setCards([...cards, card]);
+      setName("");
+      setType(TYPES[0]);
+      setAttack("");
+    } catch (err) {
+      setFormError(err.message);
+    }
   }
 
   if (error) return <p className="error">{error}</p>;
@@ -48,6 +55,7 @@ export default function App() {
           onChange={(e) => setName(e.target.value)}
         />
         <select value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="">— tipo —</option>
           {TYPES.map((t) => (
             <option key={t} value={t}>{t}</option>
           ))}
@@ -60,6 +68,7 @@ export default function App() {
         />
         <button type="submit">Adicionar</button>
       </form>
+      {formError && <p className="error">{formError}</p>}
 
       <ul className="cards">
         {cards.map((card, i) => (
