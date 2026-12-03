@@ -7,6 +7,7 @@ export default function App() {
   const [cards, setCards] = useState([]);
   const [error, setError] = useState(null);
   const [formError, setFormError] = useState(null);
+  const [sending, setSending] = useState(false);
 
   const [name, setName] = useState("");
   const [type, setType] = useState(TYPES[0]);
@@ -25,6 +26,7 @@ export default function App() {
   async function handleSubmit(e) {
     e.preventDefault();
     setFormError(null);
+    setSending(true);
     try {
       const res = await fetch("http://localhost:3000/api/cartas", {
         method: "POST",
@@ -39,6 +41,8 @@ export default function App() {
       setAttack("");
     } catch (err) {
       setFormError(err.message);
+    } finally {
+      setSending(false);
     }
   }
 
@@ -79,7 +83,9 @@ export default function App() {
           value={attack}
           onChange={(e) => setAttack(e.target.value)}
         />
-        <button type="submit">Adicionar</button>
+        <button type="submit" disabled={sending}>
+          {sending ? "A enviar…" : "Adicionar"}
+        </button>
       </form>
       {formError && <p className="error">{formError}</p>}
 
